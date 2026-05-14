@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AlarmWave</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <style>
+    :root {
+      --aw-primary:#1a73e8; --aw-primary-d:#1558b0; --aw-accent:#fbbc04;
+      --aw-dark:#1e2230; --aw-dark2:#252b3b; --aw-surface:#fff; --aw-bg:#f0f4f8;
+      --aw-text:#1e2230; --aw-muted:#6b7a90; --aw-border:#dde3ed;
+      --aw-ring:rgba(26,115,232,.18); --aw-r:14px; --aw-sh:0 2px 16px rgba(26,115,232,.10);
+    }
+    *,*::before,*::after{box-sizing:border-box}
+    body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--aw-bg);color:var(--aw-text);min-height:100vh;display:flex;flex-direction:column}
+    /* Navbar */
+    .aw-navbar{background:var(--aw-dark)!important;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+    .aw-brand-icon{color:var(--aw-accent);font-size:1.4rem}
+    .aw-brand-icon-sm{color:var(--aw-accent);font-size:1rem}
+    .aw-navbar .nav-link{color:rgba(255,255,255,.75)!important;border-radius:8px;padding:.4rem .75rem!important;transition:background .2s,color .2s;border:none;background:none;cursor:pointer}
+    .aw-navbar .nav-link:hover,.aw-navbar .nav-link.active-link{background:rgba(255,255,255,.12);color:#fff!important}
+    /* Card / layout */
+    .aw-main{flex:1;min-height:calc(100vh - 130px)}
+    .aw-card{background:var(--aw-surface);border-radius:var(--aw-r);box-shadow:var(--aw-sh);border:1px solid var(--aw-border)}
+    .aw-icon-circle{width:72px;height:72px;background:linear-gradient(path.join(__dirname, 'client'),var(--aw-primary),#4a9af5);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff}
+    .aw-avatar{width:90px;height:90px;background:linear-gradient(135deg,var(--aw-primary),#4a9af5);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff}
+    .aw-title,.aw-section-title{color:var(--aw-dark)}
+    /* Inputs */
+    .aw-input{border-color:var(--aw-border);border-radius:0 8px 8px 0!important;font-size:.95rem;transition:border-color .2s,box-shadow .2s}
+    .aw-input:focus{border-color:var(--aw-primary);box-shadow:0 0 0 3px var(--aw-ring)}
+    .aw-input-icon{background:#f5f8ff;border-color:var(--aw-border);color:var(--aw-muted);border-radius:8px 0 0 8px!important}
+    /* Buttons */
+    .aw-btn-primary{background:linear-gradient(135deg,var(--aw-primary),#4a9af5);border:none;color:#fff;border-radius:10px;transition:opacity .2s,transform .1s}
+    .aw-btn-primary:hover{opacity:.9;color:#fff;transform:translateY(-1px)}
+    .aw-btn-outline{border:2px solid var(--aw-primary);color:var(--aw-primary);border-radius:10px;background:transparent;transition:background .2s,color .2s}
+    .aw-btn-outline:hover{background:var(--aw-primary);color:#fff}
+    .aw-btn-icon{background:#f0f4ff;border:1px solid var(--aw-border);color:var(--aw-primary);border-radius:8px;width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;transition:background .2s}
+    .aw-btn-icon:hover{background:var(--aw-primary);color:#fff}
+    .aw-btn-icon-danger{background:#fff0f0;border:1px solid #ffd6d6;color:#d93025;border-radius:8px;width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;transition:background .2s}
+    .aw-btn-icon-danger:hover{background:#d93025;color:#fff}
+    .aw-link{color:var(--aw-primary);text-decoration:none;font-weight:500}
+    .aw-link:hover{text-decoration:underline}
+    /* Badge */
+    .aw-badge{display:inline-flex;align-items:center;background:#e8f0fe;color:var(--aw-primary);border-radius:20px;padding:.25rem .75rem;font-size:.8rem;font-weight:600}
+    /* Table */
+    .aw-table{border-collapse:separate;border-spacing:0}
+    .aw-table tr:not(:last-child) td,.aw-table tr:not(:last-child) th{border-bottom:1px solid var(--aw-border)}
+    .aw-table-label{width:45%;color:var(--aw-muted);font-weight:600;font-size:.9rem;padding:.85rem 1rem .85rem 0}
+    .aw-table td{padding:.85rem 0;font-size:.95rem}
+    /* Stats */
+    .aw-stat-box{background:#f5f8ff;border-radius:12px;padding:1rem;border:1px solid var(--aw-border)}
+    .aw-stat-num{font-size:1.8rem;font-weight:800;color:var(--aw-primary);line-height:1}
+    .aw-stat-label{font-size:.78rem;color:var(--aw-muted);margin-top:.25rem}
+    /* Clock */
+    .aw-clock-display{font-size:clamp(3rem,12vw,6rem);font-weight:800;color:var(--aw-dark);letter-spacing:.04em;line-height:1;font-variant-numeric:tabular-nums}
+    /* Alarm card */
+    .aw-alarm-card{background:var(--aw-surface);border-radius:var(--aw-r);border:1px solid var(--aw-border);padding:1rem 1.25rem;box-shadow:var(--aw-sh);transition:box-shadow .2s}
+    .aw-alarm-card.active-alarm{border-left:4px solid var(--aw-primary)}
+    .aw-alarm-time{font-size:1.6rem;font-weight:800;color:var(--aw-primary);min-width:70px;font-variant-numeric:tabular-nums}
+    .aw-alarm-time.inactive{color:var(--aw-muted)}
+    .aw-day-chip{display:inline-block;background:#e8f0fe;color:var(--aw-primary);border-radius:6px;padding:1px 6px;font-size:.72rem;font-weight:600;margin-right:2px}
+    .aw-day-btn{width:36px;height:36px;border-radius:50%;border:2px solid var(--aw-border);background:#fff;color:var(--aw-muted);font-size:.78rem;font-weight:700;cursor:pointer;transition:all .2s;padding:0}
+    .aw-day-btn:hover{border-color:var(--aw-primary);color:var(--aw-primary)}
+    .aw-day-btn.active{background:var(--aw-primary);border-color:var(--aw-primary);color:#fff}
+    .aw-switch{width:2.75em;height:1.5em;cursor:pointer}
+    .aw-switch:checked{background-color:var(--aw-primary);border-color:var(--aw-primary)}
+    /* Next alarm */
+    .aw-next-alarm{background:linear-gradient(135deg,var(--aw-dark),var(--aw-dark2));border-radius:var(--aw-r);color:#fff}
+    .aw-next-icon{width:48px;height:48px;background:var(--aw-accent);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:var(--aw-dark);flex-shrink:0}
+    /* Modal */
+    .aw-modal{border-radius:var(--aw-r)}
+    .aw-ring-icon{width:80px;height:80px;background:linear-gradient(135deg,var(--aw-primary),#4a9af5);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.2rem;color:#fff;margin:0 auto;animation:ring-pulse 1s ease-in-out infinite alternate}
+    @keyframes ring-pulse{from{box-shadow:0 0 0 0 rgba(26,115,232,.5)}to{box-shadow:0 0 0 16px rgba(26,115,232,0)}}
+    .aw-modal-time{font-size:2.5rem;font-weight:800;color:var(--aw-primary)}
+    /* About */
+    .aw-logo-big{width:120px;height:120px;background:linear-gradient(135deg,var(--aw-primary),#4a9af5);border-radius:30px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:3.5rem;box-shadow:0 8px 32px rgba(26,115,232,.3)}
+    .aw-feature-card{background:var(--aw-surface);border-radius:var(--aw-r);border:1px solid var(--aw-border);box-shadow:var(--aw-sh);transition:transform .2s,box-shadow .2s}
+    .aw-feature-card:hover{transform:translateY(-4px);box-shadow:0 8px 28px rgba(26,115,232,.15)}
+    .aw-feature-icon{width:56px;height:56px;background:linear-gradient(135deg,var(--aw-primary),#4a9af5);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#fff;margin:0 auto}
+    .aw-tech-item{display:flex;align-items:center;background:#f5f8ff;border-radius:10px;padding:.6rem 1rem;border:1px solid var(--aw-border);font-weight:600;font-size:.9rem}
+    /* Footer */
+    .aw-footer{background:var(--aw-dark);color:rgba(255,255,255,.8);margin-top:auto}
+    .aw-footer .text-muted{color:rgba(255,255,255,.45)!important}
+    .aw-footer .fw-bold{color:#fff}
+    @media(max-width:576px){.aw-alarm-time{font-size:1.3rem}.aw-clock-display{font-size:3rem}}
+    [v-cloak]{display:none}
+  </style>
+</head>
+<body>
+
+<div id="app" v-cloak>
+
+  <!-- ═══ NAVBAR ═══ -->
+  <nav class="navbar navbar-expand-lg navbar-dark aw-navbar">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="#" @click.prevent="go('home')">
+        <i class="bi bi-alarm-fill aw-brand-icon"></i>
+        <span class="fw-bold">AlarmWave</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto gap-1">
+          <li class="nav-item">
+            <button class="nav-link" :class="{ 'active-link': page==='home' }" @click="go('home')">
+              <i class="bi bi-house me-1"></i>Будильники
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" :class="{ 'active-link': page==='about' }" @click="go('about')">
+              <i class="bi bi-info-circle me-1"></i>Про додаток
+            </button>
+          </li>
+          <template v-if="session">
+            <li class="nav-item">
+              <button class="nav-link" :class="{ 'active-link': page==='profile' }" @click="go('profile')">
+                <i class="bi bi-person me-1"></i>Профіль
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link" @click="logout">
+                <i class="bi bi-box-arrow-right me-1"></i>Вийти
+              </button>
+            </li>
+          </template>
+          <template v-else>
+            <li class="nav-item">
+              <button class="nav-link" :class="{ 'active-link': page==='register' }" @click="go('register')">
+                <i class="bi bi-person-plus me-1"></i>Реєстрація
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link" :class="{ 'active-link': page==='login' }" @click="go('login')">
+                <i class="bi bi-box-arrow-in-right me-1"></i>Вхід
+              </button>
+            </li>
+          </template>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══ MAIN ═══ -->
+  <main class="aw-main py-5 d-flex flex-column">
+    <div class="container">
+
+      <!-- ─── HOME ─── -->
+      <template v-if="page==='home'">
+        <div class="text-center mb-5">
+          <div class="aw-clock-display">{{ clock }}</div>
+          <div class="text-muted">{{ dateStr }}</div>
+        </div>
+
+        <!-- Guest lock -->
+        <template v-if="!session">
+          <div class="row justify-content-center">
+            <div class="col-12 col-md-7 col-lg-5">
+              <div class="aw-card p-5 text-center">
+                <div class="aw-icon-circle mx-auto mb-4">
+                  <i class="bi bi-lock-fill fs-2"></i>
+                </div>
+                <h2 class="h4 fw-bold aw-title mb-2">Увійдіть в акаунт</h2>
+                <p class="text-muted mb-4">Щоб керувати будильниками, спочатку увійдіть або зареєструйтесь.</p>
+                <div class="d-flex gap-2 justify-content-center flex-wrap">
+                  <button class="btn aw-btn-primary px-4" @click="go('login')">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Увійти
+                  </button>
+                  <button class="btn aw-btn-outline px-4" @click="go('register')">
+                    <i class="bi bi-person-plus me-2"></i>Зареєструватись
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </template>
+
+        <!-- Logged-in alarm UI -->
+        <template v-else>
+          <!-- Add form -->
+          <div class="aw-card p-4 mb-4">
+            <h2 class="h5 fw-bold mb-4 aw-section-title"><i class="bi bi-plus-circle me-2"></i>Новий будильник</h2>
+            <div class="row g-3 align-items-end">
+              <div class="col-12 col-sm-6 col-md-3">
+                <label class="form-label fw-semibold small">Час</label>
+                <div class="input-group">
+                  <span class="input-group-text aw-input-icon"><i class="bi bi-clock"></i></span>
+                  <input v-model="newAlarm.time" type="time" class="form-control aw-input"
+                         :class="{ 'is-invalid': newErrors.time }" />
+                  <div class="invalid-feedback">{{ newErrors.time }}</div>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6 col-md-4">
+                <label class="form-label fw-semibold small">Назва</label>
+                <div class="input-group">
+                  <span class="input-group-text aw-input-icon"><i class="bi bi-tag"></i></span>
+                  <input v-model="newAlarm.name" type="text" class="form-control aw-input"
+                         placeholder="Наприклад: Прокинутись" />
+                </div>
+              </div>
+              <div class="col-12 col-md-5">
+                <label class="form-label fw-semibold small">Дні тижня</label>
+                <div class="d-flex flex-wrap gap-1">
+                  <button v-for="d in DAYS" :key="d" type="button" class="aw-day-btn"
+                          :class="{ active: newAlarm.days.includes(d) }"
+                          @click="toggleDay(newAlarm.days, d)">{{ d }}</button>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3">
+              <button class="btn aw-btn-primary px-4" :disabled="adding" @click="addAlarm">
+                <span v-if="adding" class="spinner-border spinner-border-sm me-2"></span>
+                <i v-else class="bi bi-alarm me-2"></i>Додати будильник
+              </button>
+            </div>
+          </div>
+
+          <!-- List header -->
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold mb-0 aw-section-title">
+              <i class="bi bi-list-check me-2"></i>Мої будильники
+              <span class="fw-normal fs-6 text-muted ms-1">— {{ session.name }}</span>
+            </h2>
+            <span class="aw-badge">{{ alarms.length }} будильник{{ plural(alarms.length) }}</span>
+          </div>
+
+          <div v-if="loadingAlarms" class="text-center py-5 text-muted">
+            <div class="spinner-border text-primary mb-2"></div><div>Завантаження...</div>
+          </div>
+          <div v-else-if="!alarms.length" class="text-center py-5 text-muted">
+            <i class="bi bi-alarm fs-1 d-block mb-2"></i>Будильників ще немає. Додайте перший!
+          </div>
+          <template v-else>
+            <div v-for="alarm in sortedAlarms" :key="alarm.id"
+                 class="aw-alarm-card mb-3" :class="{ 'active-alarm': alarm.active }">
+              <div class="row align-items-center g-2">
+                <div class="col-auto">
+                  <div class="aw-alarm-time" :class="{ inactive: !alarm.active }">{{ alarm.time }}</div>
+                </div>
+                <div class="col">
+                  <div class="fw-semibold" :class="{ 'text-muted': !alarm.active }">{{ alarm.name }}</div>
+                  <div class="text-muted small">
+                    <span v-if="alarm.days.length" v-for="d in alarm.days" :key="d" class="aw-day-chip">{{ d }}</span>
+                    <span v-else class="aw-day-chip">Щодня</span>
+                  </div>
+                </div>
+                <div class="col-auto d-flex align-items-center gap-2">
+                  <div class="form-check form-switch mb-0">
+                    <input type="checkbox" class="form-check-input aw-switch"
+                           :checked="alarm.active" @change="toggleAlarm(alarm)" />
+                  </div>
+                  <button class="btn btn-sm aw-btn-icon" @click="openEdit(alarm)">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button class="btn btn-sm aw-btn-icon-danger" @click="askDelete(alarm)">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </template>
+
+          <!-- Next alarm banner -->
+          <div v-if="nextAlarm" class="aw-next-alarm mt-4 p-3 d-flex align-items-center gap-3">
+            <div class="aw-next-icon"><i class="bi bi-alarm-fill"></i></div>
+            <div>
+              <div class="small text-muted">Наступний будильник</div>
+              <div class="fw-bold">{{ nextAlarm.name }} — {{ nextAlarm.time }} ({{ nextAlarmStr }})</div>
+            </div>
+          </div>
+        </template>
+      </template>
+
+      <!-- ─── LOGIN ─── -->
+      <template v-if="page==='login'">
+        <div class="row justify-content-center">
+          <div class="col-12 col-sm-10 col-md-7 col-lg-4">
+            <div class="aw-card p-4 p-md-5">
+              <div class="text-center mb-4">
+                <div class="aw-icon-circle mx-auto mb-3"><i class="bi bi-box-arrow-in-right fs-2"></i></div>
+                <h1 class="h3 fw-bold aw-title">Вхід до акаунту</h1>
+                <p class="text-muted small">З поверненням!</p>
+              </div>
+              <div v-if="authError" class="alert alert-danger">{{ authError }}</div>
+              <form @submit.prevent="doLogin" novalidate>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">Email</label>
+                  <div class="input-group">
+                    <span class="input-group-text aw-input-icon"><i class="bi bi-envelope"></i></span>
+                    <input v-model="loginForm.email" type="email" class="form-control aw-input"
+                           :class="{ 'is-invalid': loginErrors.email }" placeholder="example@email.com" />
+                    <div class="invalid-feedback">{{ loginErrors.email }}</div>
+                  </div>
+                </div>
+                <div class="mb-4">
+                  <label class="form-label fw-semibold">Пароль</label>
+                  <div class="input-group">
+                    <span class="input-group-text aw-input-icon"><i class="bi bi-lock"></i></span>
+                    <input v-model="loginForm.password" type="password" class="form-control aw-input"
+                           :class="{ 'is-invalid': loginErrors.password }" placeholder="Ваш пароль" />
+                    <div class="invalid-feedback">{{ loginErrors.password }}</div>
+                  </div>
+                </div>
+                <button type="submit" class="btn aw-btn-primary w-100 py-2 fw-semibold" :disabled="authLoading">
+                  <span v-if="authLoading" class="spinner-border spinner-border-sm me-2"></span>
+                  <i v-else class="bi bi-box-arrow-in-right me-2"></i>Увійти
+                </button>
+                <p class="text-center mt-3 text-muted small">
+                  Ще немає акаунту?
+                  <a href="#" class="aw-link" @click.prevent="go('register')">Зареєструватись</a>
+                </p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- ─── REGISTER ─── -->
+      <template v-if="page==='register'">
+        <div class="row justify-content-center">
+          <div class="col-12 col-sm-10 col-md-8 col-lg-5">
+            <div class="aw-card p-4 p-md-5">
+              <div class="text-center mb-4">
+                <div class="aw-icon-circle mx-auto mb-3"><i class="bi bi-person-plus-fill fs-2"></i></div>
+                <h1 class="h3 fw-bold aw-title">Створити акаунт</h1>
+                <p class="text-muted small">Приєднайтесь до AlarmWave</p>
+              </div>
+              <div v-if="authError" class="alert alert-danger">{{ authError }}</div>
+              <form @submit.prevent="doRegister" novalidate>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">Ім'я</label>
+                  <div class="input-group">
+                    <span class="input-group-text aw-input-icon"><i class="bi bi-person"></i></span>
+                    <input v-model="regForm.name" type="text" class="form-control aw-input"
+                           :class="{ 'is-invalid': regErrors.name }" placeholder="Ваше ім'я" />
+                    <div class="invalid-feedback">{{ regErrors.name }}</div>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">Email</label>
+                  <div class="input-group">
+                    <span class="input-group-text aw-input-icon"><i class="bi bi-envelope"></i></span>
+                    <input v-model="regForm.email" type="email" class="form-control aw-input"
+                           :class="{ 'is-invalid': regErrors.email }" placeholder="example@email.com" />
+                    <div class="invalid-feedback">{{ regErrors.email }}</div>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">Стать</label>
+                  <div class="d-flex gap-4 mt-1">
+                    <div class="form-check" v-for="g in genders" :key="g.v">
+                      <input class="form-check-input" type="radio" :value="g.v" v-model="regForm.gender" :id="'rg-'+g.v" />
+                      <label class="form-check-label" :for="'rg-'+g.v">{{ g.l }}</label>
+                    </div>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">Дата народження</label>
+                  <div class="input-group">
+                    <span class="input-group-text aw-input-icon"><i class="bi bi-calendar3"></i></span>
+                    <input v-model="regForm.birth" type="date" class="form-control aw-input"
+                           :class="{ 'is-invalid': regErrors.birth }" />
+                    <div class="invalid-feedback">{{ regErrors.birth }}</div>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">Пароль</label>
+                  <div class="input-group">
+                    <span class="input-group-text aw-input-icon"><i class="bi bi-lock"></i></span>
+                    <input v-model="regForm.password" type="password" class="form-control aw-input"
+                           :class="{ 'is-invalid': regErrors.password }" placeholder="Мінімум 8 символів" />
+                    <div class="invalid-feedback">{{ regErrors.password }}</div>
+                  </div>
+                </div>
+                <div class="mb-4">
+                  <label class="form-label fw-semibold">Підтвердження пароля</label>
+                  <div class="input-group">
+                    <span class="input-group-text aw-input-icon"><i class="bi bi-lock-fill"></i></span>
+                    <input v-model="regForm.confirm" type="password" class="form-control aw-input"
+                           :class="{ 'is-invalid': regErrors.confirm }" placeholder="Повторіть пароль" />
+                    <div class="invalid-feedback">{{ regErrors.confirm }}</div>
+                  </div>
+                </div>
+                <button type="submit" class="btn aw-btn-primary w-100 py-2 fw-semibold" :disabled="authLoading">
+                  <span v-if="authLoading" class="spinner-border spinner-border-sm me-2"></span>
+                  <i v-else class="bi bi-check-circle me-2"></i>Зареєструватись
+                </button>
+                <p class="text-center mt-3 text-muted small">
+                  Вже маєте акаунт?
+                  <a href="#" class="aw-link" @click.prevent="go('login')">Увійти</a>
+                </p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- ─── PROFILE ─── -->
+      <template v-if="page==='profile'">
+        <template v-if="!session">
+          <div class="row justify-content-center">
+            <div class="col-12 col-md-5">
+              <div class="aw-card p-5 text-center">
+                <div class="aw-icon-circle mx-auto mb-4"><i class="bi bi-lock-fill fs-2"></i></div>
+                <h2 class="h4 fw-bold aw-title mb-2">Увійдіть в акаунт</h2>
+                <p class="text-muted mb-4">Щоб переглянути профіль, спочатку увійдіть.</p>
+                <button class="btn aw-btn-primary px-4" @click="go('login')">
+                  <i class="bi bi-box-arrow-in-right me-2"></i>Увійти
+                </button>
+              </div>
+            </div>
+          </div>
+        </template>
+        <template v-else>
+          <div class="row justify-content-center">
+            <div class="col-12 col-lg-8">
+              <div class="aw-card p-4 mb-4 text-center">
+                <div class="aw-avatar mx-auto mb-3"><i class="bi bi-person-fill fs-1"></i></div>
+                <h2 class="fw-bold aw-title mb-0">{{ session.name }}</h2>
+                <p class="text-muted small mb-3">{{ session.email }}</p>
+                <div class="d-flex justify-content-center gap-2 flex-wrap">
+                  <span class="aw-badge"><i class="bi bi-alarm me-1"></i>{{ alarmStats.total }} будильник{{ plural(alarmStats.total) }}</span>
+                  <span class="aw-badge"><i class="bi bi-check-circle me-1"></i>{{ alarmStats.active }} активних</span>
+                </div>
+              </div>
+
+              <div class="aw-card p-4 mb-4">
+                <h5 class="fw-bold mb-3 aw-section-title"><i class="bi bi-person-lines-fill me-2"></i>Особисті дані</h5>
+                <div class="table-responsive">
+                  <table class="table aw-table mb-0">
+                    <tbody>
+                      <tr><th class="aw-table-label"><i class="bi bi-person me-2 text-muted"></i>Ім'я</th><td>{{ session.name }}</td></tr>
+                      <tr><th class="aw-table-label"><i class="bi bi-envelope me-2 text-muted"></i>Email</th><td>{{ session.email }}</td></tr>
+                      <tr><th class="aw-table-label"><i class="bi bi-gender-male me-2 text-muted"></i>Стать</th><td>{{ genderLabel }}</td></tr>
+                      <tr><th class="aw-table-label"><i class="bi bi-calendar3 me-2 text-muted"></i>Дата народження</th><td>{{ birthFormatted }}</td></tr>
+                      <tr><th class="aw-table-label"><i class="bi bi-clock me-2 text-muted"></i>Часовий пояс</th><td>UTC+2 (Київ)</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="aw-card p-4 mb-4">
+                <h5 class="fw-bold mb-3 aw-section-title"><i class="bi bi-bar-chart-fill me-2"></i>Статистика</h5>
+                <div class="row g-3 text-center">
+                  <div class="col-4"><div class="aw-stat-box"><div class="aw-stat-num">{{ alarmStats.total }}</div><div class="aw-stat-label">Усього</div></div></div>
+                  <div class="col-4"><div class="aw-stat-box"><div class="aw-stat-num">{{ alarmStats.active }}</div><div class="aw-stat-label">Активних</div></div></div>
+                  <div class="col-4"><div class="aw-stat-box"><div class="aw-stat-num">{{ alarmStats.inactive }}</div><div class="aw-stat-label">Вимкнених</div></div></div>
+                </div>
+              </div>
+
+              <div class="d-flex gap-2 flex-wrap">
+                <button class="btn aw-btn-primary" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                  <i class="bi bi-pencil me-2"></i>Редагувати профіль
+                </button>
+                <button class="btn btn-outline-danger ms-auto" @click="logout">
+                  <i class="bi bi-box-arrow-right me-2"></i>Вийти
+                </button>
+              </div>
+            </div>
+          </div>
+        </template>
+      </template>
+
+      <!-- ─── ABOUT ─── -->
+      <template v-if="page==='about'">
+        <div class="row align-items-center mb-5 gy-4">
+          <div class="col-12 col-md-5 text-center">
+            <div class="aw-logo-big mx-auto"><i class="bi bi-alarm-fill"></i></div>
+            <h1 class="display-5 fw-bold aw-title mt-3">AlarmWave</h1>
+            <p class="text-muted">Версія 3.0.0 — 2025</p>
+          </div>
+          <div class="col-12 col-md-7">
+            <div class="aw-card p-4">
+              <h2 class="h4 fw-bold mb-3 aw-section-title"><i class="bi bi-info-circle me-2"></i>Опис додатка</h2>
+              <p class="mb-3"><strong>AlarmWave</strong> — веб-додаток для керування будильниками. Дозволяє встановлювати необмежену кількість будильників із вказанням часу, назви та днів тижня. Дані зберігаються на сервері у базі даних SQLite.</p>
+              <p class="mb-0">Третя версія розроблена на <strong>Vue 3 (CDN)</strong> — клієнт, та <strong>Node.js + Express + SQLite</strong> — сервер. Взаємодія клієнта і сервера відбувається через REST API за допомогою <strong>Fetch API</strong>.</p>
+            </div>
+          </div>
+        </div>
+        <div class="row g-4 mb-5">
+          <div class="col-12 col-sm-6 col-lg-3" v-for="f in aboutFeatures" :key="f.icon">
+            <div class="aw-feature-card text-center p-4 h-100">
+              <div class="aw-feature-icon mb-3"><i :class="'bi '+f.icon"></i></div>
+              <h5 class="fw-bold mb-2">{{ f.title }}</h5>
+              <p class="text-muted small mb-0">{{ f.desc }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="aw-card p-4">
+          <h2 class="h4 fw-bold mb-4 aw-section-title"><i class="bi bi-code-slash me-2"></i>Технологічний стек</h2>
+          <div class="row g-3">
+            <div class="col-6 col-md-4" v-for="t in techStack" :key="t.name">
+              <div class="aw-tech-item"><i :class="'bi '+t.icon+' me-2'" :style="{ color: t.color }"></i>{{ t.name }}</div>
+            </div>
+          </div>
+        </div>
+      </template>
+
+    </div>
+  </main>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="aw-footer py-4">
+    <div class="container text-center">
+      <div class="d-flex align-items-center justify-content-center gap-2 mb-1">
+        <i class="bi bi-alarm-fill aw-brand-icon-sm"></i>
+        <span class="fw-bold">AlarmWave</span>
+      </div>
+      <p class="text-muted small mb-0">&copy; 2025 AlarmWave. Лабораторна робота №3 — Web-дизайн.</p>
+    </div>
+  </footer>
+
+  <!-- ═══ MODALS ═══ -->
+
+  <!-- Edit alarm -->
+  <div class="modal fade" id="editAlarmModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content aw-modal">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold">Редагувати будильник</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Час</label>
+            <div class="input-group">
+              <span class="input-group-text aw-input-icon"><i class="bi bi-clock"></i></span>
+              <input v-model="editAlarm.time" type="time" class="form-control aw-input" />
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Назва</label>
+            <div class="input-group">
+              <span class="input-group-text aw-input-icon"><i class="bi bi-tag"></i></span>
+              <input v-model="editAlarm.name" type="text" class="form-control aw-input" />
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Дні тижня</label>
+            <div class="d-flex flex-wrap gap-1">
+              <button v-for="d in DAYS" :key="d" type="button" class="aw-day-btn"
+                      :class="{ active: editAlarm.days.includes(d) }"
+                      @click="toggleDay(editAlarm.days, d)">{{ d }}</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button class="btn aw-btn-outline" data-bs-dismiss="modal">Скасувати</button>
+          <button class="btn aw-btn-primary" @click="saveEdit"><i class="bi bi-check-lg me-1"></i>Зберегти</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete confirm -->
+  <div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content aw-modal">
+        <div class="modal-body p-4 text-center">
+          <div class="mb-3" style="width:56px;height:56px;background:#fff0f0;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto">
+            <i class="bi bi-trash-fill text-danger fs-4"></i>
+          </div>
+          <h5 class="fw-bold mb-1">Видалити будильник?</h5>
+          <p class="text-muted small mb-4">«{{ pendingDelete?.name }}» — {{ pendingDelete?.time }}</p>
+          <div class="d-flex gap-2 justify-content-center">
+            <button class="btn aw-btn-outline px-4" data-bs-dismiss="modal">Скасувати</button>
+            <button class="btn btn-danger px-4" @click="confirmDelete">Видалити</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alarm firing -->
+  <div class="modal fade" id="alarmModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content aw-modal">
+        <div class="modal-body text-center p-5">
+          <div class="aw-ring-icon mb-3"><i class="bi bi-alarm-fill"></i></div>
+          <h4 class="fw-bold aw-title mb-1">{{ firingAlarm?.name }}</h4>
+          <div class="aw-modal-time mb-4">{{ firingAlarm?.time }}</div>
+          <button class="btn aw-btn-primary px-5" data-bs-dismiss="modal" @click="firingAlarm=null">
+            <i class="bi bi-check-lg me-2"></i>Вимкнути
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit profile -->
+  <div class="modal fade" id="editProfileModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content aw-modal">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold">Редагувати профіль</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div v-if="profileError" class="alert alert-danger">{{ profileError }}</div>
+          <div v-if="profileSuccess" class="alert alert-success">Збережено!</div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Ім'я</label>
+            <div class="input-group">
+              <span class="input-group-text aw-input-icon"><i class="bi bi-person"></i></span>
+              <input v-model="profileForm.name" type="text" class="form-control aw-input"
+                     :class="{ 'is-invalid': profileErrors.name }" />
+              <div class="invalid-feedback">{{ profileErrors.name }}</div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Стать</label>
+            <div class="d-flex gap-4 mt-1">
+              <div class="form-check" v-for="g in genders" :key="g.v">
+                <input class="form-check-input" type="radio" :value="g.v" v-model="profileForm.gender" :id="'pg-'+g.v" />
+                <label class="form-check-label" :for="'pg-'+g.v">{{ g.l }}</label>
+              </div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Дата народження</label>
+            <div class="input-group">
+              <span class="input-group-text aw-input-icon"><i class="bi bi-calendar3"></i></span>
+              <input v-model="profileForm.birth" type="date" class="form-control aw-input" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button class="btn aw-btn-outline" data-bs-dismiss="modal">Скасувати</button>
+          <button class="btn aw-btn-primary" @click="saveProfile" :disabled="profileSaving">
+            <span v-if="profileSaving" class="spinner-border spinner-border-sm me-1"></span>
+            <i v-else class="bi bi-check-lg me-1"></i>Зберегти
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- #app -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vue@3.4.21/dist/vue.global.prod.js"></script>
+<script>
+const { createApp, ref, computed, watch, onMounted, onUnmounted } = Vue
+
+const DAYS    = ['Пн','Вт','Ср','Чт','Пт','Сб','Нд']
+const MONTHS  = ['','січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня']
+const DAY_JS  = ['Нд','Пн','Вт','Ср','Чт','Пт','Сб']
+const GENDER_MAP = { male:'Чоловіча', female:'Жіноча', other:'Інше' }
+
+// ── Fetch API wrapper ──────────────────────────────────────
+async function api(method, url, body, userId) {
+  const headers = { 'Content-Type': 'application/json' }
+  if (userId) headers['X-User-Id'] = userId
+  const res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : undefined })
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.error || 'Помилка сервера')
+  return data
+}
+
+// ── Vue App ────────────────────────────────────────────────
+createApp({
+  setup() {
+    // ── State ──────────────────────────────────────────────
+    const page    = ref('home')
+    const session = ref(JSON.parse(localStorage.getItem('aw_session') || 'null'))
+
+    // Alarms
+    const alarms       = ref([])
+    const loadingAlarms = ref(false)
+    const adding       = ref(false)
+    const newAlarm     = ref({ time:'', name:'', days:[] })
+    const newErrors    = ref({})
+    const editAlarm    = ref({ id:null, time:'', name:'', days:[] })
+    const pendingDelete = ref(null)
+    const firingAlarm  = ref(null)
+
+    // Auth
+    const authError   = ref('')
+    const authLoading = ref(false)
+    const loginForm   = ref({ email:'', password:'' })
+    const loginErrors = ref({})
+    const regForm     = ref({ name:'', email:'', gender:'male', birth:'', password:'', confirm:'' })
+    const regErrors   = ref({})
+    const genders     = [{ v:'male', l:'Чоловіча' }, { v:'female', l:'Жіноча' }, { v:'other', l:'Інше' }]
+
+    // Profile
+    const profileForm    = ref({ name:'', gender:'male', birth:'' })
+    const profileErrors  = ref({})
+    const profileError   = ref('')
+    const profileSuccess = ref(false)
+    const profileSaving  = ref(false)
+    const alarmStats     = ref({ total:0, active:0, inactive:0 })
+
+    // Clock
+    const clock   = ref('')
+    const dateStr = ref('')
+    let clockTimer = null
+
+    // About
+    const aboutFeatures = [
+      { icon:'bi-plus-circle-fill', title:'Необмежені будильники', desc:'Створюйте будь-яку кількість будильників.' },
+      { icon:'bi-calendar-week-fill', title:'Дні тижня', desc:'Налаштовуйте повторення на конкретні дні.' },
+      { icon:'bi-bell-fill', title:'Сповіщення', desc:'Браузерні сповіщення при спрацюванні.' },
+      { icon:'bi-phone-fill', title:'Адаптивний дизайн', desc:'Зручно на телефоні, планшеті та ПК.' },
+    ]
+    const techStack = [
+      { icon:'bi-filetype-html', name:'HTML5', color:'#e34f26' },
+      { icon:'bi-filetype-css', name:'CSS3', color:'#264de4' },
+      { icon:'bi-filetype-js', name:'JavaScript', color:'#f7df1e' },
+      { icon:'bi-bootstrap-fill', name:'Bootstrap 5', color:'#7952b3' },
+      { icon:'bi-server', name:'Vue 3 (CDN)', color:'#42b883' },
+      { icon:'bi-database-fill', name:'SQLite', color:'#003b57' },
+      { icon:'bi-box', name:'Express.js', color:'#555' },
+      { icon:'bi-arrow-left-right', name:'Fetch API', color:'#1a73e8' },
+    ]
+
+    // ── Computed ───────────────────────────────────────────
+    const sortedAlarms  = computed(() => [...alarms.value].sort((a,b) => a.time.localeCompare(b.time)))
+    const genderLabel   = computed(() => GENDER_MAP[session.value?.gender] || '—')
+    const birthFormatted = computed(() => {
+      const b = session.value?.birth
+      if (!b) return '—'
+      const [y,m,d] = b.split('-')
+      return `${Number(d)} ${MONTHS[Number(m)]} ${y}`
+    })
+    const nextAlarm = computed(() => {
+      const active = alarms.value.filter(a => a.active)
+      if (!active.length) return null
+      const now = new Date()
+      const nowMin = now.getHours()*60+now.getMinutes()
+      const td = DAY_JS[now.getDay()]
+      const ranked = active.map(a => {
+        const [h,m] = a.time.split(':').map(Number)
+        const aMin = h*60+m
+        const hasToday = a.days.length===0 || a.days.includes(td)
+        const until = hasToday && aMin > nowMin ? aMin-nowMin : 24*60-nowMin+aMin
+        return { alarm:a, until }
+      })
+      ranked.sort((a,b) => a.until-b.until)
+      return ranked[0]?.alarm
+    })
+    const nextAlarmStr = computed(() => {
+      if (!nextAlarm.value) return ''
+      const now = new Date()
+      const nowMin = now.getHours()*60+now.getMinutes()
+      const [h,m] = nextAlarm.value.time.split(':').map(Number)
+      let until = h*60+m-nowMin
+      if (until < 0) until += 24*60
+      const hh = Math.floor(until/60), mm = until%60
+      return hh > 0 ? `через ${hh} год ${mm} хв` : `через ${mm} хв`
+    })
+
+    // ── Navigation ─────────────────────────────────────────
+    function go(p) {
+      authError.value = ''
+      loginErrors.value = {}
+      regErrors.value  = {}
+      page.value = p
+      if (p === 'home' && session.value) loadAlarms()
+      if (p === 'profile' && session.value) {
+        profileForm.value = { name: session.value.name, gender: session.value.gender || 'male', birth: session.value.birth || '' }
+        profileError.value   = ''
+        profileSuccess.value = false
+        loadStats()
+      }
+    }
+
+    // ── Auth ───────────────────────────────────────────────
+    async function doLogin() {
+      loginErrors.value = {}
+      authError.value   = ''
+      if (!loginForm.value.email)    { loginErrors.value.email    = 'Введіть email';  return }
+      if (!loginForm.value.password) { loginErrors.value.password = 'Введіть пароль'; return }
+      authLoading.value = true
+      try {
+        const data = await api('POST', '/api/auth/login', loginForm.value)
+        session.value = data.user
+        localStorage.setItem('aw_session', JSON.stringify(data.user))
+        loginForm.value = { email:'', password:'' }
+        go('home')
+      } catch(e) { authError.value = e.message }
+      finally { authLoading.value = false }
+    }
+
+    async function doRegister() {
+      regErrors.value = {}
+      authError.value = ''
+      let v = true
+      if (!regForm.value.name.trim())                               { regErrors.value.name     = "Введіть ім'я";          v=false }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(regForm.value.email)) { regErrors.value.email    = 'Коректний email';        v=false }
+      if (!regForm.value.birth)                                     { regErrors.value.birth    = 'Оберіть дату';           v=false }
+      if (regForm.value.password.length < 8)                        { regErrors.value.password = 'Мінімум 8 символів';     v=false }
+      if (regForm.value.password !== regForm.value.confirm)         { regErrors.value.confirm  = 'Паролі не співпадають';  v=false }
+      if (!v) return
+      authLoading.value = true
+      try {
+        const data = await api('POST', '/api/auth/register', {
+          name: regForm.value.name, email: regForm.value.email,
+          gender: regForm.value.gender, birth: regForm.value.birth,
+          password: regForm.value.password
+        })
+        session.value = data.user
+        localStorage.setItem('aw_session', JSON.stringify(data.user))
+        regForm.value = { name:'', email:'', gender:'male', birth:'', password:'', confirm:'' }
+        go('home')
+      } catch(e) { authError.value = e.message }
+      finally { authLoading.value = false }
+    }
+
+    function logout() {
+      session.value = null
+      localStorage.removeItem('aw_session')
+      alarms.value  = []
+      go('home')
+    }
+
+    // ── Profile ────────────────────────────────────────────
+    async function loadStats() {
+      try {
+        const data = await api('GET', '/api/alarms', null, session.value?.id)
+        const all  = data.alarms
+        alarmStats.value = { total: all.length, active: all.filter(a=>a.active).length, inactive: all.filter(a=>!a.active).length }
+      } catch { alarmStats.value = { total:0, active:0, inactive:0 } }
+    }
+
+    async function saveProfile() {
+      profileErrors.value = {}
+      profileError.value  = ''
+      if (!profileForm.value.name.trim()) { profileErrors.value.name = "Введіть ім'я"; return }
+      profileSaving.value = true
+      try {
+        const data = await api('PATCH', '/api/auth/profile', profileForm.value, session.value?.id)
+        session.value = data.user
+        localStorage.setItem('aw_session', JSON.stringify(data.user))
+        profileSuccess.value = true
+        setTimeout(() => {
+          bootstrap.Modal.getInstance(document.getElementById('editProfileModal'))?.hide()
+          profileSuccess.value = false
+        }, 800)
+      } catch(e) { profileError.value = e.message }
+      finally { profileSaving.value = false }
+    }
+
+    // ── Alarms ─────────────────────────────────────────────
+    async function loadAlarms() {
+      loadingAlarms.value = true
+      try {
+        const data = await api('GET', '/api/alarms', null, session.value?.id)
+        alarms.value = data.alarms
+      } catch { alarms.value = [] }
+      finally { loadingAlarms.value = false }
+    }
+
+    async function addAlarm() {
+      newErrors.value = {}
+      if (!newAlarm.value.time) { newErrors.value.time = 'Оберіть час'; return }
+      adding.value = true
+      try {
+        const data = await api('POST', '/api/alarms',
+          { time: newAlarm.value.time, name: newAlarm.value.name || 'Будильник', days: newAlarm.value.days },
+          session.value?.id)
+        alarms.value.push(data.alarm)
+        newAlarm.value = { time:'', name:'', days:[] }
+      } catch(e) { newErrors.value.time = e.message }
+      finally { adding.value = false }
+    }
+
+    async function toggleAlarm(alarm) {
+      const data = await api('PATCH', `/api/alarms/${alarm.id}`, { active: !alarm.active }, session.value?.id)
+      const i = alarms.value.findIndex(a => a.id === alarm.id)
+      if (i !== -1) alarms.value[i] = data.alarm
+    }
+
+    function openEdit(alarm) {
+      editAlarm.value = { id: alarm.id, time: alarm.time, name: alarm.name, days: [...alarm.days] }
+      new bootstrap.Modal(document.getElementById('editAlarmModal')).show()
+    }
+
+    async function saveEdit() {
+      const data = await api('PATCH', `/api/alarms/${editAlarm.value.id}`,
+        { time: editAlarm.value.time, name: editAlarm.value.name, days: editAlarm.value.days },
+        session.value?.id)
+      const i = alarms.value.findIndex(a => a.id === editAlarm.value.id)
+      if (i !== -1) alarms.value[i] = data.alarm
+      bootstrap.Modal.getInstance(document.getElementById('editAlarmModal')).hide()
+    }
+
+    function askDelete(alarm) {
+      pendingDelete.value = alarm
+      new bootstrap.Modal(document.getElementById('deleteModal')).show()
+    }
+
+    async function confirmDelete() {
+      await api('DELETE', `/api/alarms/${pendingDelete.value.id}`, null, session.value?.id)
+      alarms.value = alarms.value.filter(a => a.id !== pendingDelete.value.id)
+      pendingDelete.value = null
+      bootstrap.Modal.getInstance(document.getElementById('deleteModal')).hide()
+    }
+
+    function toggleDay(arr, d) {
+      const i = arr.indexOf(d)
+      i === -1 ? arr.push(d) : arr.splice(i, 1)
+    }
+
+    // ── Clock & alarm check ────────────────────────────────
+    function tickClock() {
+      const now = new Date()
+      clock.value   = now.toLocaleTimeString('uk-UA')
+      dateStr.value = `${DAY_JS[now.getDay()]}, ${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}`
+
+      if (session.value && now.getSeconds() === 0) {
+        const hh = String(now.getHours()).padStart(2,'0')
+        const mm = String(now.getMinutes()).padStart(2,'0')
+        const t  = `${hh}:${mm}`
+        const td = DAY_JS[now.getDay()]
+        const firing = alarms.value.find(a =>
+          a.active && a.time === t && (a.days.length === 0 || a.days.includes(td))
+        )
+        if (firing && firingAlarm.value?.id !== firing.id) {
+          firingAlarm.value = firing
+          new bootstrap.Modal(document.getElementById('alarmModal')).show()
+        }
+      }
+    }
+
+    function plural(n) {
+      if (n%10===1&&n%100!==11) return ''
+      if ([2,3,4].includes(n%10)&&![12,13,14].includes(n%100)) return 'и'
+      return 'ів'
+    }
+
+    // ── Lifecycle ──────────────────────────────────────────
+    onMounted(() => {
+      tickClock()
+      clockTimer = setInterval(tickClock, 1000)
+      if (session.value) loadAlarms()
+    })
+    onUnmounted(() => clearInterval(clockTimer))
+
+    return {
+      page, session, DAYS,
+      // alarms
+      alarms, sortedAlarms, loadingAlarms, adding,
+      newAlarm, newErrors, editAlarm, pendingDelete, firingAlarm,
+      nextAlarm, nextAlarmStr,
+      // auth
+      authError, authLoading, loginForm, loginErrors, regForm, regErrors, genders,
+      // profile
+      profileForm, profileErrors, profileError, profileSuccess, profileSaving,
+      alarmStats, genderLabel, birthFormatted,
+      // clock
+      clock, dateStr,
+      // about
+      aboutFeatures, techStack,
+      // methods
+      go, logout, doLogin, doRegister, saveProfile,
+      addAlarm, toggleAlarm, openEdit, saveEdit, askDelete, confirmDelete,
+      toggleDay, plural,
+    }
+  }
+}).mount('#app')
+</script>
+</body>
+</html>
